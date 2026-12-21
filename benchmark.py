@@ -5,7 +5,9 @@ import subprocess
 import matplotlib.pyplot as plt
 
 # ================= KONFIGURACJA =================
-# Ścieżka do pliku wykonywalnego (jeśli CMake kompiluje go jako PZ_Liczba_PI.exe, zmień nazwę poniżej)
+MINGW_BIN = r"C:\Program Files\JetBrains\CLion 2026.3.0.3\bin\mingw\bin"
+os.environ["PATH"] = MINGW_BIN + os.pathsep + os.environ.get("PATH", "")
+
 EXECUTABLE_PATH = r"cmake-build-debug\PZ_Liczba_PI.exe"
 
 STEPS_LIST = [100_000_000, 1_000_000_000, 3_000_000_000]
