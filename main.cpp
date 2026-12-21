@@ -21,8 +21,8 @@ namespace {
  * @brief Parsuje napis na liczbe calkowita bez znaku (uint64_t).
  */
 std::uint64_t parseUint64(const std::string& text) {
-    if (text.empty() || text[0] == '-') {
-        throw std::invalid_argument("Wartosc musi byc dodatnia liczba calkowita.");
+    if (text.empty() || text.find_first_not_of("0123456789") != std::string::npos) {
+        throw std::invalid_argument("Wartosc musi byc nieujemna liczba calkowita: " + text);
     }
     std::size_t pos = 0;
     const unsigned long long value = std::stoull(text, &pos);
@@ -30,6 +30,17 @@ std::uint64_t parseUint64(const std::string& text) {
         throw std::invalid_argument("Nieprawidlowy format liczby: " + text);
     }
     return static_cast<std::uint64_t>(value);
+}
+
+/**
+ * @brief Parsuje i waliduje liczbe watkow.
+ */
+unsigned int parseThreads(const std::string& text) {
+    const std::uint64_t parsed_threads = parseUint64(text);
+    if (parsed_threads == 0 || parsed_threads > 100000) {
+        throw std::invalid_argument("Nieprawidlowa liczba watkow (dozwolony zakres: 1-100000).");
+    }
+    return static_cast<unsigned int>(parsed_threads);
 }
 
 } // namespace
@@ -41,21 +52,22 @@ int main(int argc, char* argv[]) {
     try {
         if (argc == 3) {
             num_steps = parseUint64(argv[1]);
-            const std::uint64_t parsed_threads = parseUint64(argv[2]);
-            if (parsed_threads == 0 || parsed_threads > 100000) {
-                throw std::invalid_argument("Nieprawidlowa liczba watkow.");
-            }
-            num_threads = static_cast<unsigned int>(parsed_threads);
+            num_threads = parseThreads(argv[2]);
         } else if (argc == 1) {
+            std::string steps_input;
+            std::string threads_input;
+
             std::cout << "Podaj liczbe podzialow przedzialu calkowania (np. 100000000): ";
-            if (!(std::cin >> num_steps)) {
+            if (!(std::cin >> steps_input)) {
                 throw std::invalid_argument("Blad odczytu liczby podzialow.");
             }
+            num_steps = parseUint64(steps_input);
 
             std::cout << "Podaj liczbe watkow (np. 1-50): ";
-            if (!(std::cin >> num_threads)) {
+            if (!(std::cin >> threads_input)) {
                 throw std::invalid_argument("Blad odczytu liczby watkow.");
             }
+            num_threads = parseThreads(threads_input);
         } else {
             std::cerr << "Uzycie: " << argv[0] << " [liczba_podzialow liczba_watkow]\n";
             return 1;

@@ -25,13 +25,13 @@ CalculationResult PiCalculator::calculate() const {
     const double step = 1.0 / static_cast<double>(num_steps_);
 
 
-    ///< Wyrazenie lambda definiujace funkcje podcalkowa f(x) = 4 / (1 + x^2)
+    // Wyrazenie lambda definiujace funkcje podcalkowa f(x) = 4 / (1 + x^2)
     const auto integrand = [](double x) noexcept -> double {
         return 4.0 / (1.0 + x * x);
     };
 
 
-    ///< Ograniczenie liczby watkow, jesli jest ich wiecej niz krokow
+    // Ograniczenie liczby watkow, jesli jest ich wiecej niz krokow
 
     const unsigned int active_threads =
         (num_threads_ > num_steps_) ? static_cast<unsigned int>(num_steps_) : num_threads_;
